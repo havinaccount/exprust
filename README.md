@@ -1,0 +1,108 @@
+# exprust
+
+A lightweight arithmetic expression parser and evaluator written in Rust.
+
+`exprust` converts arithmetic expressions into an Abstract Syntax Tree (AST) and evaluates them using a recursive descent parser and checked integer arithmetic.
+
+## Features
+
+- Arithmetic operations: addition, subtraction, multiplication, and division.
+- Parenthesized expressions.
+- Operator precedence and left associativity.
+- Recursive descent parsing.
+- Abstract Syntax Tree (AST) representation.
+- Checked arithmetic with overflow detection.
+- Explicit error handling using Rust's `Result` and `Option`.
+- No external dependencies.
+
+## Installation
+
+Add `exprust` to your `Cargo.toml`:
+
+```toml
+[dependencies]
+exprust = "0.1.0"
+```
+
+## Usage
+
+```rust
+use exprust::calculate;
+
+fn main() {
+    let result = calculate("1 + 2 * (3 + 4)");
+
+    println!("{:?}", result);
+}
+```
+
+Output:
+
+```text
+Ok(15)
+```
+
+`calculate()` returns a `Result`, allowing errors to be handled without panicking.
+
+## Supported Operations
+
+| Operator | Operation            |
+|:--------:|----------------------|
+|   `+`    | Addition             |
+|   `-`    | Subtraction          |
+|   `*`    | Multiplication       |
+|   `/`    | Integer division     |
+|   `()`   | Grouping expressions |
+
+Operator precedence follows conventional arithmetic rules. Parentheses can override the default precedence.
+
+## Architecture
+
+The library consists of three main processing stages:
+
+```text
+       Source Expression
+               |
+               v
+          Tokenizer
+               |
+               v
+             Parser
+               |
+               v
+       Abstract Syntax Tree
+               |
+               v
+           Evaluator
+               |
+               v
+          Result<i64>
+```
+
+### Tokenizer
+
+Converts the input string into a sequence of tokens and detects lexical errors.
+
+### Parser
+
+Uses recursive descent parsing to construct an AST while respecting operator precedence and associativity.
+
+### Evaluator
+
+Recursively evaluates the AST using checked arithmetic operations, detecting integer overflow and division by zero.
+
+## Error Handling
+
+The library uses Rust's `Result` type to represent operations that can fail.
+
+Errors are handled explicitly rather than silently producing invalid results.
+
+## Project Status
+
+**Version:** 0.1.0
+
+This project is under active development. Its current focus is integer-based arithmetic expression parsing and evaluation.
+
+## License
+
+See the `LICENSE` file for licensing information.
