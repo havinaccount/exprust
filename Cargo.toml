@@ -1,6 +1,12 @@
 [package]
-name = "new-rs"
+name = "exprust"
 version = "0.1.0"
 edition = "2024"
+description = "A lightweight arithmetic expression parser and evaluator."
+license = "MIT"
+repository = "https://github.com/havinaccount/exprust"
+readme = "README.md"
+keywords = ["expression", "parser", "evaluator", "arithmetic"]
+categories = ["parsing", "mathematics"]
 
 [dependencies]

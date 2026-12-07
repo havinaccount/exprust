@@ -1,8 +1,5 @@
-use new_rs::{Parser, tokenize};
+use exprust::calculate;
 
 fn main() {
-    let tokens = tokenize("1 + 2 - 1 * (4 / 2)").unwrap();
-    let parser = Parser::new(tokens);
-
-    dbg!(parser.parse().unwrap());
+    dbg!(calculate("1 + 2 * (3 + 4)").unwrap());
 }
