@@ -21,8 +21,10 @@ Add `exprust` to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-exprust = "0.1.0"
+exprust = { git = "https://github.com/havinaccount/exprust" }
 ```
+
+- `crates.io` publication is coming soon.
 
 ## Usage
 
@@ -42,7 +44,44 @@ Output:
 Ok(15)
 ```
 
+- Explicitly handling error:
+
+```rust
+use exprust::calculate;
+
+fn main() {
+    match calculate("1 + 2 * (3 + 4)") {
+        Ok(result) => println!("{result}"),
+        Err(error) => eprintln!("Calculation failed: {error:?}"),
+    }
+}
+```
+
+Output:
+
+```text
+15
+```
+
 `calculate()` returns a `Result`, allowing errors to be handled without panicking.
+
+- Integer-division example:
+
+```rust
+use exprust::{CalculateError, calculate};
+
+fn main() -> Result<(), CalculateError> {
+    println!("{}", calculate("7 / 2")?);
+
+    Ok(())
+}
+```
+
+Output:
+
+```text
+3
+```
 
 ## Supported Operations
 
@@ -87,17 +126,9 @@ The library consists of three main processing stages:
           Result<i64>
 ```
 
-### Tokenizer
+### How does it work?
 
-Converts the input string into a sequence of tokens and detects lexical errors.
-
-### Parser
-
-Uses recursive descent parsing to construct an AST while respecting operator precedence and associativity.
-
-### Evaluator
-
-Recursively evaluates the AST using checked arithmetic operations, detecting integer overflow and division by zero.
+The library processes expressions through tokenization, parsing, AST construction, and evaluation.
 
 ## Error Handling
 
