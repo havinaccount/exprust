@@ -56,6 +56,14 @@ Ok(15)
 
 Operator precedence follows conventional arithmetic rules. Parentheses can override the default precedence.
 
+## Limitations
+
+- Unary operators are not supported. Expressions such as -5, +3, and 2 * -3 are not currently supported.
+
+- Only integer arithmetic using i64 is supported.
+
+- Floating-point numbers are not supported.
+
 ## Architecture
 
 The library consists of three main processing stages:
