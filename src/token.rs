@@ -1,6 +1,8 @@
+// token.rs
+
 #[allow(dead_code)]
-#[derive(Debug, PartialEq, Eq)]
-pub(crate) enum Token {
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum Token {
     Number(i64),
     Plus,
     Minus,
@@ -12,7 +14,7 @@ pub(crate) enum Token {
 
 #[allow(dead_code)]
 #[derive(Debug)]
-pub(crate) enum LexerError {
+pub enum LexerError {
     InvalidCharacter(char),
     IntegerOverflow,
     MissingOperator,
@@ -24,7 +26,7 @@ pub(crate) enum LexerError {
     UnexpectedOperator,
 }
 
-pub(crate) fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
+pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
     let mut chars = input.chars().peekable();
     let mut vec = Vec::<Token>::new();
     let mut string = String::with_capacity(8);
