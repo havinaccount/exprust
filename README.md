@@ -1,147 +1,85 @@
 # exprust
 
-A lightweight arithmetic expression parser and evaluator written in Rust.
+`exprust` is a lightweight Rust library for parsing and evaluating arithmetic expressions.
 
-`exprust` converts arithmetic expressions into an Abstract Syntax Tree (AST) and evaluates them using a recursive descent parser and checked integer arithmetic.
+It provides a small public API for evaluating an expression supplied as a string. The library has no external dependencies.
 
 ## Features
 
-- Arithmetic operations: addition, subtraction, multiplication, and division.
+- Addition, subtraction, multiplication, and division.
 - Parenthesized expressions.
-- Operator precedence and left associativity.
-- Recursive descent parsing.
-- Abstract Syntax Tree (AST) representation.
-- Checked arithmetic with overflow detection.
-- Explicit error handling using Rust's `Result` and `Option`.
-- No external dependencies.
+- Standard arithmetic operator precedence.
+- Left-associative binary operators.
+- Checked `i64` arithmetic.
+- Errors returned through `Result` instead of requiring callers to handle failures with `unwrap()`.
+
+## Current limitations
+
+The current expression language is intentionally small:
+
+- Numbers are integers represented as `i64`.
+- Floating-point numbers are not supported.
+- Unary operators are not supported. For example, `-5` is not currently a supported standalone expression.
+- Division uses integer arithmetic.
+- Variables, function calls, and other operators are not supported.
+
+See [Syntax](docs/SYNTAX.md) for the supported grammar and [Errors](docs/ERRORS.md) for error-handling guidance.
 
 ## Installation
 
-Add `exprust` to your `Cargo.toml`:
+Add the repository as a Git dependency in your `Cargo.toml`:
 
 ```toml
 [dependencies]
 exprust = { git = "https://github.com/havinaccount/exprust" }
 ```
 
-- `crates.io` publication is coming soon.
-
-## Usage
+## Quick start
 
 ```rust
 use exprust::calculate;
 
 fn main() {
-    let result = calculate("1 + 2 * (3 + 4)");
+    let expression = "1 + 2 * (3 + 4)";
 
-    println!("{:?}", result);
-}
-```
-
-Output:
-
-```text
-Ok(15)
-```
-
-- Explicitly handling error:
-
-```rust
-use exprust::calculate;
-
-fn main() {
-    match calculate("1 + 2 * (3 + 4)") {
-        Ok(result) => println!("{result}"),
-        Err(error) => eprintln!("Calculation failed: {error:?}"),
+    match calculate(expression) {
+        Ok(value) => println!("{expression} = {value}"),
+        Err(error) => eprintln!("Could not evaluate expression: {error:?}"),
     }
 }
 ```
 
-Output:
+The example evaluates to `15`: multiplication has higher precedence than addition, and the parentheses are evaluated first.
 
-```text
-15
+`calculate` returns a `Result`, so callers should handle both successful results and errors. See [Usage](docs/USAGE.md) for more examples.
+
+## Documentation
+
+- [Usage](docs/USAGE.md): calling `calculate` and handling its result.
+- [Syntax](docs/SYNTAX.md): supported operators, precedence, and limitations.
+- [Errors](docs/ERRORS.md): understanding and handling failures.
+- [Contributing](CONTRIBUTING.md): building, testing, and checking changes.
+
+## Development
+
+Run the test suite:
+
+```sh
+cargo test
 ```
 
-`calculate()` returns a `Result`, allowing errors to be handled without panicking.
+Run Clippy:
 
-- Integer-division example:
-
-```rust
-use exprust::{CalculateError, calculate};
-
-fn main() -> Result<(), CalculateError> {
-    println!("{}", calculate("7 / 2")?);
-
-    Ok(())
-}
+```sh
+cargo clippy --all-targets
 ```
 
-Output:
+Check formatting:
 
-```text
-3
+```sh
+cargo fmt --check
 ```
-
-## Supported Operations
-
-| Operator | Operation            |
-|:--------:|----------------------|
-|   `+`    | Addition             |
-|   `-`    | Subtraction          |
-|   `*`    | Multiplication       |
-|   `/`    | Integer division     |
-|   `()`   | Grouping expressions |
-
-Operator precedence follows conventional arithmetic rules. Parentheses can override the default precedence.
-
-## Limitations
-
-- Unary operators are not supported. Expressions such as -5, +3, and 2 * -3 are not currently supported.
-
-- Only integer arithmetic using i64 is supported.
-
-- Floating-point numbers are not supported.
-
-## Architecture
-
-The library consists of three main processing stages:
-
-```text
-       Source Expression
-               |
-               v
-          Tokenizer
-               |
-               v
-             Parser
-               |
-               v
-       Abstract Syntax Tree
-               |
-               v
-           Evaluator
-               |
-               v
-          Result<i64>
-```
-
-### How does it work?
-
-The library processes expressions through tokenization, parsing, AST construction, and evaluation.
-
-## Error Handling
-
-The library uses Rust's `Result` type to represent operations that can fail.
-
-Errors are handled explicitly rather than silently producing invalid results.
-
-## Project Status
-
-**Version:** 0.1.0
-
-This project is under active development. Its current focus is integer-based arithmetic expression parsing and evaluation.
 
 ## License
 
-See the `LICENSE` file for licensing information.
+This project is distributed under the MIT license. See the repository's `LICENSE` file for the full license text.

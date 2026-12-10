@@ -1,0 +1,76 @@
+# Usage
+
+This guide explains how to use `exprust` from another Rust project.
+
+## Add the dependency
+
+In your application's `Cargo.toml`:
+
+```toml
+[dependencies]
+exprust = { git = "https://github.com/havinaccount/exprust" }
+```
+
+Then import the public function:
+
+```rust
+use exprust::calculate;
+```
+
+## Evaluate an expression
+
+The main entry point is `calculate`.
+
+```rust
+use exprust::calculate;
+
+fn main() {
+    let result = calculate("10 + 5 * 2");
+
+    match result {
+        Ok(value) => println!("Result: {value}"),
+        Err(error) => eprintln!("Calculation failed: {error:?}"),
+    }
+}
+```
+
+The expression evaluates to `20`, because multiplication has higher precedence than addition.
+
+## Handle errors
+
+`calculate` returns a `Result`. A successful calculation contains the resulting integer. If parsing or evaluation fails, the function returns an error instead.
+
+For a simple application, matching on the result is often the clearest approach:
+
+```rust
+use exprust::calculate;
+
+fn main() {
+    let input = "(8 + 4) / 3";
+
+    match calculate(input) {
+        Ok(value) => println!("{value}"),
+        Err(error) => eprintln!("Invalid expression: {error:?}"),
+    }
+}
+```
+
+Avoid calling `unwrap()` on expressions that come from user input. Invalid input and arithmetic errors are normal conditions that an application should handle.
+
+For more information, see [Errors](ERRORS.md).
+
+## Evaluate user-provided input
+
+If an application accepts expressions from a user, pass the input string to `calculate` and handle the returned `Result`.
+
+The library evaluates the expression. Reading input, displaying prompts, and deciding how to present errors are responsibilities of the application using `exprust`.
+
+## Public API
+
+The documented entry point is:
+
+```rust
+calculate(expression: &str) -> Result<i64, CalculateError>
+```
+
+`CalculateError` is the error type returned by the public calculation API. The exact error variants should be checked against the version of the crate being used.

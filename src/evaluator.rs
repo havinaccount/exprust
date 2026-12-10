@@ -1,13 +1,43 @@
+/// Custom error types for Evaluation Errors
 #[derive(Debug)]
 pub enum EvaluationError {
+    /// Resembling getting a invalid AST (Abstract Syntax Tree)
     InvalidAST,
+    /// Division on zero after evaluation
     DivisionByZero,
+    /// The result is bigger than `i64` limits
     Overflow,
 }
 
 use crate::{Expr, Token};
 
-pub fn evaluate(expr: &Expr) -> Result<i64, EvaluationError> {
+/// Evaluates a given AST (Abstract Syntax Tree) and returns the final result or an `EvaluationError`.
+///
+/// The input must be a valid AST.
+///
+/// # Arguments
+///
+/// * `&Expr` - A reference to a valid expression (that is correct)
+///
+/// # Returns
+///
+/// * A `Result` containing an `i64` or `EvaluationError`
+///
+/// # Examples
+///
+/// Evaluating a valid AST:
+///
+/// ```rust
+// / use exprust::{Parser, ParserError, evaluator::evaluate, tokenize};
+// / // Using `unwrap()` because the operation is guaranteed to be safe
+// / fn main() -> Result<(), ParserError> {
+// /     let result = Parser::new(tokenize("1 + 2 * (3 + 4)").unwrap()).parse()?;
+// /
+// /     println!("{}", evaluate(&result).unwrap());
+// /     Ok(())
+// / }
+/// ```
+pub(crate) fn evaluate(expr: &Expr) -> Result<i64, EvaluationError> {
     match expr {
         Expr::Number(n) => Ok(*n),
 

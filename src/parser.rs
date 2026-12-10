@@ -2,31 +2,46 @@
 
 use crate::token::Token;
 
+/// An expression consisting of two operands and a binary operator.
+///
+/// The operands are evaluated according to the operator's semantics.
 #[allow(dead_code)]
 #[derive(Debug, Eq, PartialEq)]
 pub enum Expr {
+    /// An integer literal.
     Number(i64),
+
+    /// A binary operation between two expressions.
     Binary {
+        /// The left-hand operand.
         left: Box<Expr>,
+
+        /// The operator applied to both operands.
         operator: Token,
+
+        /// The right-hand operand.
         right: Box<Expr>,
     },
 }
 
+/// Custom type for Parser errors
 #[derive(Debug)]
 pub enum ParserError {
+    /// During parsing, the end of the expression was not recognized.
     UnexpectedEnd,
+    /// One or more closing parenthesis are missing in the expression
     MissingClosingParenthesis,
+    /// The given list of tokens is invalid
     UnexpectedToken,
 }
 
-pub struct Parser {
+pub(crate) struct Parser {
     tokens: Vec<Token>,
     position: usize,
 }
 
 impl Parser {
-    pub fn new(tokens: Vec<Token>) -> Self {
+    pub(crate) fn new(tokens: Vec<Token>) -> Self {
         Self {
             tokens,
             position: 0,
@@ -95,7 +110,7 @@ impl Parser {
         Ok(expr)
     }
 
-    pub fn parse(mut self) -> Result<Expr, ParserError> {
+    pub(crate) fn parse(mut self) -> Result<Expr, ParserError> {
         let expr = self.parse_expression()?;
 
         if self.position != self.tokens.len() {

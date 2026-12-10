@@ -1,36 +1,91 @@
 // token.rs
 
+/// Custom data type for tokenization
 #[allow(dead_code)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Token {
+    /// A `Number` type containing a `i64`
     Number(i64),
+    /// Type for plus operator: `+`
     Plus,
+    /// Type for minus operator: `-`
     Minus,
+    /// Type for product operator (multiplication): `*`
     Multiply,
+    /// Type for division operator: `/`
     Divide,
+    /// Type for resembling left parenthesis
     LeftParen,
+    /// Type for resembling right parenthesis
     RightParen,
 }
 
-#[allow(dead_code)]
+/// Errors that can occur during lexical analysis.
 #[derive(Debug)]
 pub enum LexerError {
+    /// An unsupported character was encountered.
+    ///
+    /// Contains the character that caused the error.
     InvalidCharacter(char),
+
+    /// An integer literal exceeds the range of `i64`.
     IntegerOverflow,
+
+    /// An operator was expected but not found.
     MissingOperator,
+
+    /// Two or more consecutive operators were encountered.
     DuplicateOperator,
+
+    /// The input contains an opening parenthesis without a matching closing parenthesis.
     UnclosedParenthesis,
+
+    /// A closing parenthesis was encountered without a matching opening parenthesis.
     UnexpectedClosingParenthesis,
+
+    /// An empty pair of parentheses was encountered.
     EmptyParenthesis,
+
+    /// The end of input was reached unexpectedly.
     UnexpectedEndOfInput,
+
+    /// An unexpected operator was encountered.
     UnexpectedOperator,
 }
 
+/// Tokenizes a given expression and returns it as a `Vec`.
+///
+/// The expression must be valid to work.
+///
+/// # Arguments
+///
+/// * `&str` - The given expression
+///
+/// # Returns
+///
+/// * A `Result` containing a `Vec<Token>` or a `LexerError`
+///
+/// # Examples
+///
+/// Tokenizing and outputting the result:
+///
+/// ```rust
+/// use exprust::{LexerError, tokenize};
+///
+/// fn main() -> Result<(), LexerError> {
+///     let result = tokenize("1 + 2 * (3 + 4)")?;
+///
+///     println!("{:?}", result);
+///     // Output: [Number(1), Plus, Number(2), Multiply, LeftParen, Number(3), Plus, Number(4), RightParen]
+///     Ok(())
+/// }
+/// ```
+///
 pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
-    let mut chars = input.chars().peekable();
+    let mut chars = input.chars().peekable(); // Get a iterable view over the input
     let mut vec = Vec::<Token>::new();
-    let mut string = String::with_capacity(8);
-    let mut open_parentheses = 0;
+    let mut string = String::with_capacity(8); // NOTE: Allocation with 8 bytes might change to 16 for less allocations
+    let mut open_parentheses = 0; // A counter over the amount of open parenthesis
 
     for c in input.chars() {
         match c {
@@ -51,7 +106,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
                     '*' => vec.push(Token::Multiply),
                     '/' => vec.push(Token::Divide),
                     _ => unreachable!(),
-                };
+                }; // Doing each `vec.push()` separately
 
                 chars.next();
             }
@@ -108,6 +163,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
             }
             _ => {
                 if c.is_ascii_digit() {
+                    // Using compare over ASCII characters since math operations are all available in ASCII
                     if matches!(vec.last(), Some(Token::RightParen)) {
                         return Err(LexerError::MissingOperator);
                     }
@@ -140,6 +196,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
     Ok(vec)
 }
 
+/// A wrapper for pushing the number into the `Token` storage
 fn push_number(string: &mut String, vec: &mut Vec<Token>) -> Result<(), LexerError> {
     if !string.is_empty() {
         if is_operand(vec.last()) {
