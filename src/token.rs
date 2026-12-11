@@ -70,7 +70,7 @@ pub enum LexerError {
 /// Tokenizing and outputting the result:
 ///
 /// ```rust
-/// use exprust::{LexerError, tokenize};
+/// use arithlib::{LexerError, tokenize};
 ///
 /// fn main() -> Result<(), LexerError> {
 ///     let result = tokenize("1 + 2 * (3 + 4)")?;
@@ -82,7 +82,6 @@ pub enum LexerError {
 /// ```
 ///
 pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
-    let mut chars = input.chars().peekable(); // Get a iterable view over the input
     let mut vec = Vec::<Token>::new();
     let mut string = String::with_capacity(8); // NOTE: Allocation with 8 bytes might change to 16 for less allocations
     let mut open_parentheses = 0; // A counter over the amount of open parenthesis
@@ -96,24 +95,22 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
                     return Err(LexerError::DuplicateOperator);
                 }
 
-                if vec.is_empty() && matches!(c, '+' | '*' | '/' | '=') {
+                if Vec::is_empty(&vec) && matches!(c, '+' | '*' | '/' | '=') {
                     return Err(LexerError::UnexpectedOperator);
                 }
 
                 match c {
-                    '+' => vec.push(Token::Plus),
-                    '-' => vec.push(Token::Minus),
-                    '*' => vec.push(Token::Multiply),
-                    '/' => vec.push(Token::Divide),
+                    '+' => Vec::push(&mut vec, Token::Plus),
+                    '-' => Vec::push(&mut vec, Token::Minus),
+                    '*' => Vec::push(&mut vec, Token::Multiply),
+                    '/' => Vec::push(&mut vec, Token::Divide),
                     _ => unreachable!(),
                 }; // Doing each `vec.push()` separately
-
-                chars.next();
             }
             '(' => {
                 push_number(&mut string, &mut vec)?;
 
-                if vec.last().is_some()
+                if Option::is_some(&vec.last())
                     && !matches!(
                         vec.last(),
                         Some(
@@ -130,8 +127,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
 
                 open_parentheses += 1;
 
-                vec.push(Token::LeftParen);
-                chars.next();
+                Vec::push(&mut vec, Token::LeftParen);
             }
             ')' => {
                 push_number(&mut string, &mut vec)?;
@@ -157,9 +153,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
 
                 open_parentheses -= 1;
                 push_number(&mut string, &mut vec)?;
-                vec.push(Token::RightParen);
-
-                chars.next();
+                Vec::push(&mut vec, Token::RightParen);
             }
             _ => {
                 if c.is_ascii_digit() {
@@ -168,14 +162,12 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
                         return Err(LexerError::MissingOperator);
                     }
 
-                    string.push(c);
-                    chars.next();
+                    String::push(&mut string, c);
                 } else {
-                    if !string.is_empty() {
+                    if !String::is_empty(&string) {
                         push_number(&mut string, &mut vec)?;
                         continue;
                     } else if c.is_ascii_whitespace() {
-                        chars.next();
                     } else {
                         return Err(LexerError::InvalidCharacter(c));
                     }
@@ -198,15 +190,17 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
 
 /// A wrapper for pushing the number into the `Token` storage
 fn push_number(string: &mut String, vec: &mut Vec<Token>) -> Result<(), LexerError> {
-    if !string.is_empty() {
+    if !String::is_empty(string) {
         if is_operand(vec.last()) {
             return Err(LexerError::MissingOperator);
         }
 
-        let parsed: i64 = string.parse().map_err(|_| LexerError::IntegerOverflow)?;
+        let parsed: i64 = string
+            .parse::<i64>()
+            .map_err(|_| LexerError::IntegerOverflow)?;
 
-        vec.push(Token::Number(parsed));
-        string.clear();
+        Vec::push(vec, Token::Number(parsed));
+        String::clear(string);
     }
     Ok(())
 }
@@ -222,13 +216,31 @@ fn is_operand(token: Option<&Token>) -> bool {
     matches!(token, Some(Token::Number(_) | Token::RightParen))
 }
 
+impl std::fmt::Display for LexerError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            LexerError::UnexpectedOperator => write!(f, "unexpected operator"),
+            LexerError::InvalidCharacter(c) => write!(f, "unexpected character '{c}'"),
+            LexerError::IntegerOverflow => write!(f, "integer overflow occurred"),
+            LexerError::MissingOperator => write!(f, "missing operator"),
+            LexerError::DuplicateOperator => write!(f, "duplicate operators"),
+            LexerError::UnclosedParenthesis => write!(f, "unclosed parenthesis"),
+            LexerError::UnexpectedEndOfInput => write!(f, "reached eof"),
+            LexerError::UnexpectedClosingParenthesis => write!(f, "unexpected closing parenthesis"),
+            LexerError::EmptyParenthesis => write!(f, "empty parenthesis"),
+        }
+    }
+}
+
+impl std::error::Error for LexerError {}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     // Helper: expect successful tokenization.
     fn tokens(input: &str) -> Vec<Token> {
-        tokenize(input).unwrap()
+        Result::unwrap(tokenize(input))
     }
 
     // Helper: expect tokenization to fail.

@@ -1,6 +1,6 @@
-# exprust
+# arithlib
 
-`exprust` is a lightweight Rust library for parsing and evaluating arithmetic expressions.
+`arithlib` is a lightweight Rust library for parsing and evaluating arithmetic expressions.
 
 It provides a small public API for evaluating an expression supplied as a string. The library has no external dependencies.
 
@@ -31,13 +31,13 @@ Add the repository as a Git dependency in your `Cargo.toml`:
 
 ```toml
 [dependencies]
-exprust = { git = "https://github.com/havinaccount/exprust" }
+arithlib = { git = "https://github.com/havinaccount/arithlib" }
 ```
 
 ## Quick start
 
 ```rust
-use exprust::calculate;
+use arithlib::calculate;
 
 fn main() {
     let expression = "1 + 2 * (3 + 4)";

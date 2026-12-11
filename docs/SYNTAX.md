@@ -1,6 +1,6 @@
 # Expression syntax
 
-`exprust` currently supports a deliberately limited arithmetic expression language.
+`arithlib` currently supports a deliberately limited arithmetic expression language.
 
 ## Supported operators
 

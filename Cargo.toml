@@ -1,13 +1,19 @@
 [package]
-name = "exprust"
+name = "arithlib"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "A lightweight arithmetic expression parser and evaluator."
 license = "MIT"
-repository = "https://github.com/havinaccount/exprust"
+repository = "https://github.com/havinaccount/arithlib"
 readme = "README.md"
 keywords = ["expression", "parser", "evaluator", "arithmetic"]
 categories = ["parsing", "mathematics"]
+
+# Although this crate is lightweight and doesn't have a big dependency chain,
+# It's better to have mold on linux for faster linking
+# [target.'cfg(target_os = "linux")']
+# linker = "clang"
+# rustflags = ["-C", "link-arg=-fuse-ld=mold"]
 
 [dependencies]

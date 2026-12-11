@@ -1,8 +1,8 @@
 # Contributing
 
-Thanks for your interest in contributing to `exprust`.
+Thanks for your interest in contributing to `arithlib`.
 
-`exprust` is a small arithmetic expression parser and evaluator. Changes should preserve the library's focused scope, predictable behavior, and dependency-free design unless a change is explicitly intended to alter those goals.
+`arithlib` is a small arithmetic expression parser and evaluator. Changes should preserve the library's focused scope, predictable behavior, and dependency-free design unless a change is explicitly intended to alter those goals.
 
 ## Development requirements
 
@@ -11,8 +11,8 @@ You need a working Rust toolchain with Cargo.
 ## Get the source
 
 ```sh
-git clone https://github.com/havinaccount/exprust.git
-cd exprust
+git clone https://github.com/havinaccount/arithlib.git
+cd arithlib
 ```
 
 ## Run the tests

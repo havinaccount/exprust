@@ -1,6 +1,6 @@
 # Usage
 
-This guide explains how to use `exprust` from another Rust project.
+This guide explains how to use `arithlib` from another Rust project.
 
 ## Add the dependency
 
@@ -8,13 +8,13 @@ In your application's `Cargo.toml`:
 
 ```toml
 [dependencies]
-exprust = { git = "https://github.com/havinaccount/exprust" }
+arithlib = { git = "https://github.com/havinaccount/arithlib" }
 ```
 
 Then import the public function:
 
 ```rust
-use exprust::calculate;
+use arithlib::calculate;
 ```
 
 ## Evaluate an expression
@@ -22,7 +22,7 @@ use exprust::calculate;
 The main entry point is `calculate`.
 
 ```rust
-use exprust::calculate;
+use arithlib::calculate;
 
 fn main() {
     let result = calculate("10 + 5 * 2");
@@ -43,7 +43,7 @@ The expression evaluates to `20`, because multiplication has higher precedence t
 For a simple application, matching on the result is often the clearest approach:
 
 ```rust
-use exprust::calculate;
+use arithlib::calculate;
 
 fn main() {
     let input = "(8 + 4) / 3";
@@ -63,7 +63,7 @@ For more information, see [Errors](ERRORS.md).
 
 If an application accepts expressions from a user, pass the input string to `calculate` and handle the returned `Result`.
 
-The library evaluates the expression. Reading input, displaying prompts, and deciding how to present errors are responsibilities of the application using `exprust`.
+The library evaluates the expression. Reading input, displaying prompts, and deciding how to present errors are responsibilities of the application using `arithlib`.
 
 ## Public API
 

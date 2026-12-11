@@ -1,4 +1,4 @@
-use exprust::calculate;
+use arithlib::calculate;
 
 #[test]
 fn basic_addition() {
@@ -73,4 +73,29 @@ fn whitespace_handling() {
 #[test]
 fn negative_result() {
     assert!(matches!(calculate("3 - 8"), Ok(-5)));
+}
+
+#[test]
+fn division_by_zero_is_an_error() {
+    assert!(calculate("1 / 0").is_err());
+}
+
+#[test]
+fn overflow_is_an_error() {
+    assert!(calculate("9223372036854775807 + 1").is_err());
+}
+
+#[test]
+fn trailing_operator_is_an_error() {
+    assert!(calculate("1 +").is_err());
+}
+
+#[test]
+fn unclosed_paren_is_an_error() {
+    assert!(calculate("(1 + 2").is_err());
+}
+
+#[test]
+fn unexpected_character_is_an_error() {
+    assert!(calculate("1 $ 2").is_err());
 }

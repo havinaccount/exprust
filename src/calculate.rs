@@ -1,6 +1,4 @@
-use crate::{
-    EvaluationError, LexerError, ParserError, evaluator::evaluate, parser::Parser, tokenize,
-};
+use crate::{EvaluationError, LexerError, ParserError, evaluator::evaluate, parse, tokenize};
 
 /// Custom type for calculation errors
 #[allow(dead_code)]
@@ -19,14 +17,33 @@ pub enum CalculateError {
 /// # Examples
 ///
 /// ```
-/// let result = exprust::calculate("1 + 2 * 3");
+/// let result = arithlib::calculate("1 + 2 * 3");
 /// assert_eq!(result.unwrap(), 7);
 /// ```
 pub fn calculate(input: &str) -> Result<i64, CalculateError> {
-    let tokens = tokenize(input).map_err(CalculateError::Lexer)?;
-    let expr = Parser::new(tokens)
-        .parse()
-        .map_err(CalculateError::Parser)?;
+    let tokens = Result::map_err(tokenize(input), CalculateError::Lexer)?;
+    let expr = Result::map_err(parse(tokens), CalculateError::Parser)?;
 
-    evaluate(&expr).map_err(CalculateError::Evaluation)
+    Result::map_err(evaluate(&expr), CalculateError::Evaluation)
+}
+
+// calculate.rs
+impl std::fmt::Display for CalculateError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            CalculateError::Lexer(e) => write!(f, "lexer error: {e}"),
+            CalculateError::Parser(e) => write!(f, "parser error: {e}"),
+            CalculateError::Evaluation(e) => write!(f, "evaluation error: {e}"),
+        }
+    }
+}
+
+impl std::error::Error for CalculateError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            CalculateError::Lexer(e) => Some(e),
+            CalculateError::Parser(e) => Some(e),
+            CalculateError::Evaluation(e) => Some(e),
+        }
+    }
 }

@@ -1,6 +1,6 @@
 # Errors
 
-`exprust` reports failures through its public `CalculateError` error type.
+`arithlib` reports failures through its public `CalculateError` error type.
 
 The calculation API returns a `Result`, allowing the calling application to decide how an error should be presented or handled.
 
@@ -20,7 +20,7 @@ The precise error variants and their names are part of the Rust implementation. 
 ## Handle errors with `match`
 
 ```rust
-use exprust::calculate;
+use arithlib::calculate;
 
 fn main() {
     match calculate("10 / 0") {

@@ -1,4 +1,4 @@
-use exprust::{CalculateError, calculate};
+use arithlib::{CalculateError, calculate};
 
 fn main() -> Result<(), CalculateError> {
     // let result = Parser::new(tokenize("1 + 2 * (3 + 4)").unwrap()).parse()?;
@@ -6,6 +6,6 @@ fn main() -> Result<(), CalculateError> {
     // println!("{}", evaluate(&result).unwrap());
     // Ok(())
 
-    println!("{}", calculate("1 + 2 * (3 + 4)")?);
+    println!("{}", calculate("(8 / 2) * (12 + 3)")?);
     Ok(())
 }
