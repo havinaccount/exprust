@@ -40,7 +40,7 @@ For example, a command-line calculator can print an error and continue asking fo
 
 ## Error type
 
-The public API returns:
+The public API (`calculate`) returns:
 
 ```rust
 Result<i64, CalculateError>

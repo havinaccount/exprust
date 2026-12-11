@@ -6,9 +6,8 @@ This guide explains how to use `arithlib` from another Rust project.
 
 In your application's `Cargo.toml`:
 
-```toml
-[dependencies]
-arithlib = { git = "https://github.com/havinaccount/arithlib" }
+```bash
+cargo add arithlib
 ```
 
 Then import the public function:
