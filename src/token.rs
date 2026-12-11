@@ -168,9 +168,8 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
                     }
 
                     String::push(&mut string, c);
-                } else if !String::is_empty(&string) {
+                } else if !String::is_empty(&string) || c.is_ascii_whitespace() {
                     push_number(&mut string, &mut vec)?;
-                } else if c.is_ascii_whitespace() {
                 } else {
                     return Err(LexerError::InvalidCharacter(c));
                 }

@@ -13,10 +13,11 @@ use crate::token::Token;
 ///
 /// ```
 /// use arithlib::BinaryOp;
-///
+/// # fn main() {
 /// let op = BinaryOp::Add;
 /// assert_eq!(op, BinaryOp::Add);
 /// assert_ne!(op, BinaryOp::Mul);
+/// # }
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BinaryOp {
@@ -118,14 +119,7 @@ impl Parser {
                     _ => Err(ParserError::MissingClosingParenthesis),
                 }
             }
-            _ => {
-                let peeked = match self.peek() {
-                    Some(tok) => tok.clone(),
-                    None => return Err(ParserError::UnexpectedEnd),
-                };
-
-                Err(ParserError::UnexpectedToken(peeked))
-            }
+            other => Err(ParserError::UnexpectedToken(other)),
         }
     }
 
@@ -198,8 +192,10 @@ impl Parser {
 /// ```
 /// use arithlib::{parse, tokenize};
 ///
+/// # fn main() {
 /// let tokens = tokenize("1 + 2 * 3").unwrap();
 /// let expr = parse(tokens).unwrap();
+/// # }
 /// ```
 pub fn parse(tokens: Vec<Token>) -> Result<Expr, ParserError> {
     let mut parser = Parser::new(tokens);
@@ -223,13 +219,12 @@ impl std::fmt::Display for ParserError {
             ParserError::UnexpectedToken(t) => write!(f, "unexpected token: {t:?}"),
             ParserError::UnexpectedEnd => write!(f, "unexpected end of input"),
             ParserError::MissingClosingParenthesis => write!(f, "unmatched parenthesis"),
-            // ... one arm per variant — replace these with your real ones
         }
     }
 }
 
 impl std::error::Error for ParserError {}
-// Some tests have issues with tokenize, mostly parenthesis tests, So we inlined the tokens
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -448,7 +443,10 @@ mod tests {
 
         let result = parse(tokens);
 
-        assert!(matches!(result, Err(ParserError::UnexpectedEnd)));
+        assert!(matches!(
+            result,
+            Err(ParserError::UnexpectedToken(Token::RightParen))
+        ));
     }
 
     #[test]

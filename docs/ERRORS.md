@@ -42,7 +42,7 @@ For example, a command-line calculator can print an error and continue asking fo
 
 The public API (`calculate`) returns:
 
-```rust
+```text
 Result<i64, CalculateError>
 ```
 

@@ -68,8 +68,8 @@ The library evaluates the expression. Reading input, displaying prompts, and dec
 
 The documented entry point is:
 
-```rust
-calculate(expression: &str) -> Result<i64, CalculateError>
+```text
+pub fn calculate(expression: &str) -> Result<i64, arithlib::CalculateError>
 ```
 
 `CalculateError` is the error type returned by the public calculation API. The exact error variants should be checked against the version of the crate being used.

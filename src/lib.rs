@@ -20,16 +20,14 @@
 //!
 //! ## Documentation
 //!
-//! - [Usage](https://github.com/havinaccount/arithlib/blob/main/docs/USAGE.md): calling `calculate` and handling its result.
-//! - [Syntax](https://github.com/havinaccount/arithlib/blob/main/docs/SYNTAX.md): supported operators, precedence, and limitations.
-//! - [Errors](https://github.com/havinaccount/arithlib/blob/main/docs/ERRORS.md): understanding and handling failures.
+//! - [Usage](crate::docs::usage): calling `calculate` and handling its result.
+//! - [Syntax](crate::docs::syntax): supported operators, precedence, and limitations.
+//! - [Errors](crate::docs::errors): understanding and handling failures.
 //! - [Contributing](https://github.com/havinaccount/arithlib/blob/main/CONTRIBUTING.md): building, testing, and checking changes.
-#![doc = include_str!("../README.md")]
-#![doc = "\n\n---\n\n"]
-#![doc = include_str!("../docs/USAGE.md")]
-#![doc = include_str!("../docs/SYNTAX.md")]
-#![doc = include_str!("../docs/ERRORS.md")]
+
 mod calculate;
+#[allow(missing_docs)]
+pub mod docs;
 mod evaluator;
 mod parser;
 mod token;

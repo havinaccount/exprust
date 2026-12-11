@@ -29,11 +29,11 @@ use crate::{BinaryOp, Expr};
 /// ```
 /// use arithlib::{parse, tokenize, evaluate};
 ///
-/// fn main() -> Result<(), Box<dyn std::error::Error>> {
-///     let ast = parse(tokenize("1 + 2 * (3 + 4)")?)?;
-///     assert_eq!(evaluate(&ast)?, 15);
-///     Ok(())
-/// }
+/// # fn main() -> Result<(), Box<dyn std::error::Error>> {
+/// let ast = parse(tokenize("1 + 2 * (3 + 4)")?)?;
+/// assert_eq!(evaluate(&ast)?, 15);
+/// # Ok(())
+/// # }
 /// ```
 pub fn evaluate(expr: &Expr) -> Result<i64, EvaluationError> {
     match expr {
@@ -43,19 +43,19 @@ pub fn evaluate(expr: &Expr) -> Result<i64, EvaluationError> {
             operator,
             right,
         } => {
-            let l = evaluate(left)?;
-            let r = evaluate(right)?;
+            let lhs = evaluate(left)?;
+            let rhs = evaluate(right)?;
             match operator {
-                BinaryOp::Add => l.checked_add(r).ok_or(EvaluationError::Overflow),
-                BinaryOp::Sub => l.checked_sub(r).ok_or(EvaluationError::Overflow),
-                BinaryOp::Mul => l.checked_mul(r).ok_or(EvaluationError::Overflow),
+                BinaryOp::Add => lhs.checked_add(rhs).ok_or(EvaluationError::Overflow),
+                BinaryOp::Sub => lhs.checked_sub(rhs).ok_or(EvaluationError::Overflow),
+                BinaryOp::Mul => lhs.checked_mul(rhs).ok_or(EvaluationError::Overflow),
                 BinaryOp::Div => {
-                    if r == 0 {
+                    if rhs == 0 {
                         return Err(EvaluationError::DivisionByZero);
                     }
                     // checked_div, not `/`, so i64::MIN / -1 reports Overflow
                     // instead of panicking in debug or wrapping in release
-                    l.checked_div(r).ok_or(EvaluationError::Overflow)
+                    lhs.checked_div(rhs).ok_or(EvaluationError::Overflow)
                 }
             }
         }

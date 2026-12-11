@@ -29,8 +29,11 @@ pub enum CalculateError {
 /// ```
 /// use arithlib::calculate;
 ///
-/// assert_eq!(calculate("1 + 2 * 3"), Ok(7));
+/// # fn main() -> Result<(), arithlib::CalculateError> {
+/// assert!(matches!(calculate("1 + 2 * 3"), Ok(7)));
 /// assert!(calculate("1 / 0").is_err());
+/// # Ok(())
+/// # }
 /// ```
 pub fn calculate(input: &str) -> Result<i64, CalculateError> {
     let tokens = Result::map_err(tokenize(input), CalculateError::Lexer)?;
