@@ -1,4 +1,4 @@
-use arithlib::calculate;
+use arithlib::{CalculateError, EvaluationError, LexerError, calculate};
 
 #[test]
 fn basic_addition() {
@@ -77,25 +77,40 @@ fn negative_result() {
 
 #[test]
 fn division_by_zero_is_an_error() {
-    assert!(calculate("1 / 0").is_err());
+    assert!(matches!(
+        calculate("1 / 0"),
+        Err(CalculateError::Evaluation(EvaluationError::DivisionByZero))
+    ));
 }
 
 #[test]
 fn overflow_is_an_error() {
-    assert!(calculate("9223372036854775807 + 1").is_err());
+    assert!(matches!(
+        calculate("9223372036854775807 + 1"),
+        Err(CalculateError::Evaluation(EvaluationError::Overflow))
+    ));
 }
 
 #[test]
 fn trailing_operator_is_an_error() {
-    assert!(calculate("1 +").is_err());
+    assert!(matches!(
+        calculate("1 +"),
+        Err(CalculateError::Lexer(LexerError::UnexpectedEndOfInput))
+    ));
 }
 
 #[test]
 fn unclosed_paren_is_an_error() {
-    assert!(calculate("(1 + 2").is_err());
+    assert!(matches!(
+        calculate("(1 + 2"),
+        Err(CalculateError::Lexer(LexerError::UnclosedParenthesis))
+    ));
 }
 
 #[test]
 fn unexpected_character_is_an_error() {
-    assert!(calculate("1 $ 2").is_err());
+    assert!(matches!(
+        calculate("1 $ 2"),
+        Err(CalculateError::Lexer(LexerError::InvalidCharacter('$')))
+    ));
 }

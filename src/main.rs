@@ -6,6 +6,6 @@ fn main() -> Result<(), CalculateError> {
     // println!("{}", evaluate(&result).unwrap());
     // Ok(())
 
-    println!("{}", calculate("(8 / 2) * (12 + 3)")?);
+    println!("{}", calculate("(1 + 2")?);
     Ok(())
 }

@@ -1,7 +1,6 @@
 // token.rs
 
 /// Custom data type for tokenization
-#[allow(dead_code)]
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum Token {
     /// A `Number` type containing a `i64`
@@ -53,34 +52,40 @@ pub enum LexerError {
     UnexpectedOperator,
 }
 
-/// Tokenizes a given expression and returns it as a `Vec`.
+/// Tokenizes an input string into a sequence of [`Token`]s.
 ///
-/// The expression must be valid to work.
+/// This is the first stage of the pipeline. The input does not need to be a
+/// valid expression — only a valid sequence of tokens. `"1 +"` tokenizes
+/// successfully; it is [`crate::parser::parse`] that rejects it. Whitespace between tokens
+/// is ignored.
 ///
-/// # Arguments
+/// # Errors
 ///
-/// * `&str` - The given expression
-///
-/// # Returns
-///
-/// * A `Result` containing a `Vec<Token>` or a `LexerError`
+/// Returns a [`LexerError`] if the input contains a character that cannot
+/// begin a token — for example, [`LexerError::InvalidCharacter`] on
+/// something like `$` or `@`.
 ///
 /// # Examples
 ///
-/// Tokenizing and outputting the result:
-///
-/// ```rust
-/// use arithlib::{LexerError, tokenize};
-///
-/// fn main() -> Result<(), LexerError> {
-///     let result = tokenize("1 + 2 * (3 + 4)")?;
-///
-///     println!("{:?}", result);
-///     // Output: [Number(1), Plus, Number(2), Multiply, LeftParen, Number(3), Plus, Number(4), RightParen]
-///     Ok(())
-/// }
 /// ```
+/// use arithlib::{tokenize, Token};
 ///
+/// # fn main() -> Result<(), arithlib::LexerError> {
+/// let tokens = tokenize("1 + 2 * (3 + 4)")?;
+/// assert_eq!(tokens, vec![
+///     Token::Number(1),
+///     Token::Plus,
+///     Token::Number(2),
+///     Token::Multiply,
+///     Token::LeftParen,
+///     Token::Number(3),
+///     Token::Plus,
+///     Token::Number(4),
+///     Token::RightParen,
+/// ]);
+/// # Ok(())
+/// # }
+/// ```
 pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
     let mut vec = Vec::<Token>::new();
     let mut string = String::with_capacity(8); // NOTE: Allocation with 8 bytes might change to 16 for less allocations
@@ -95,7 +100,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
                     return Err(LexerError::DuplicateOperator);
                 }
 
-                if Vec::is_empty(&vec) && matches!(c, '+' | '*' | '/' | '=') {
+                if Vec::is_empty(&vec) && matches!(c, '+' | '*' | '/') {
                     return Err(LexerError::UnexpectedOperator);
                 }
 
@@ -105,7 +110,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
                     '*' => Vec::push(&mut vec, Token::Multiply),
                     '/' => Vec::push(&mut vec, Token::Divide),
                     _ => unreachable!(),
-                }; // Doing each `vec.push()` separately
+                } // Doing each `vec.push()` separately
             }
             '(' => {
                 push_number(&mut string, &mut vec)?;
@@ -163,18 +168,16 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexerError> {
                     }
 
                     String::push(&mut string, c);
+                } else if !String::is_empty(&string) {
+                    push_number(&mut string, &mut vec)?;
+                } else if c.is_ascii_whitespace() {
                 } else {
-                    if !String::is_empty(&string) {
-                        push_number(&mut string, &mut vec)?;
-                        continue;
-                    } else if c.is_ascii_whitespace() {
-                    } else {
-                        return Err(LexerError::InvalidCharacter(c));
-                    }
+                    return Err(LexerError::InvalidCharacter(c));
                 }
             }
         }
     }
+
     if open_parentheses > 0 {
         return Err(LexerError::UnclosedParenthesis);
     }
@@ -257,9 +260,9 @@ mod tests {
 
     #[test]
     fn empty_input() {
-        assert!(tokens("").is_empty());
-        assert!(tokens("   ").is_empty());
-        assert!(tokens("\t\n").is_empty());
+        assert_eq!(tokens(""), [] as [crate::token::Token; 0]);
+        assert_eq!(tokens("     "), [] as [crate::token::Token; 0]);
+        assert_eq!(tokens("\t\n"), [] as [crate::token::Token; 0]);
     }
 
     #[test]
@@ -271,7 +274,7 @@ mod tests {
 
     #[test]
     fn multiple_digits() {
-        assert_eq!(tokens("123456789"), vec![Token::Number(123456789)]);
+        assert_eq!(tokens("123456789"), vec![Token::Number(123_456_789)]);
     }
 
     // ==========================================

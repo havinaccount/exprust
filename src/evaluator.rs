@@ -1,8 +1,6 @@
 /// Custom error types for Evaluation Errors
 #[derive(Debug)]
 pub enum EvaluationError {
-    /// Resembling getting a invalid AST (Abstract Syntax Tree)
-    InvalidAST,
     /// Division on zero after evaluation
     DivisionByZero,
     /// The result is bigger than `i64` limits
@@ -11,29 +9,29 @@ pub enum EvaluationError {
 
 use crate::{BinaryOp, Expr};
 
-/// Evaluates a given AST (Abstract Syntax Tree) and returns the final result or an `EvaluationError`.
+/// Evaluates an AST and returns its integer result.
 ///
-/// The input must be a valid AST.
+/// The AST is assumed to be well-formed. This function does not validate
+/// structure beyond what the type system enforces — malformed `Expr` values
+/// constructed by hand rather than by [`crate::parser::parse`] may produce surprising
+/// results.
 ///
-/// # Arguments
+/// # Errors
 ///
-/// * `&Expr` - A reference to a valid expression (that is correct)
-///
-/// # Returns
-///
-/// * A `Result` containing an `i64` or `EvaluationError`
+/// Returns [`EvaluationError::Overflow`] if any intermediate arithmetic
+/// operation exceeds the range of `i64`, or
+/// [`EvaluationError::DivisionByZero`] if a division has a zero divisor.
 ///
 /// # Examples
 ///
 /// Evaluating a valid AST:
 ///
-/// ```rust
-/// use arithlib::{parse, ParserError, evaluate, tokenize};
-/// // Using `unwrap()` because the operation is guaranteed to be safe
-/// fn main() -> Result<(), ParserError> {
-///     let result = parse(tokenize("1 + 2 * (3 + 4)").unwrap())?;
+/// ```
+/// use arithlib::{parse, tokenize, evaluate};
 ///
-///     println!("{}", evaluate(&result).unwrap());
+/// fn main() -> Result<(), Box<dyn std::error::Error>> {
+///     let ast = parse(tokenize("1 + 2 * (3 + 4)")?)?;
+///     assert_eq!(evaluate(&ast)?, 15);
 ///     Ok(())
 /// }
 /// ```
@@ -69,7 +67,6 @@ impl std::fmt::Display for EvaluationError {
         match self {
             EvaluationError::Overflow => write!(f, "integer overflow"),
             EvaluationError::DivisionByZero => write!(f, "division by zero"),
-            EvaluationError::InvalidAST => write!(f, "invalid AST"),
         }
     }
 }

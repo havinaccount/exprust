@@ -1,7 +1,6 @@
 use crate::{EvaluationError, LexerError, ParserError, evaluator::evaluate, parse, tokenize};
 
 /// Custom type for calculation errors
-#[allow(dead_code)]
 #[derive(Debug)]
 pub enum CalculateError {
     /// A wrapper for a Lexer error
@@ -12,13 +11,26 @@ pub enum CalculateError {
     Evaluation(EvaluationError),
 }
 
-/// Evaluates an arithmetic expression.
+/// Evaluates an arithmetic expression and returns its integer result.
+///
+/// # Errors
+///
+/// Returns a [`CalculateError`] wrapping whichever stage failed:
+///
+/// - [`CalculateError::Lexer`] — the input contained a character that
+///   isn't part of a valid token.
+/// - [`CalculateError::Parser`] — the tokens didn't form a valid expression
+///   (e.g. a trailing operator or an unclosed parenthesis).
+/// - [`CalculateError::Evaluation`] — the expression was syntactically valid
+///   but failed at evaluation (overflow or division by zero).
 ///
 /// # Examples
 ///
 /// ```
-/// let result = arithlib::calculate("1 + 2 * 3");
-/// assert_eq!(result.unwrap(), 7);
+/// use arithlib::calculate;
+///
+/// assert_eq!(calculate("1 + 2 * 3"), Ok(7));
+/// assert!(calculate("1 / 0").is_err());
 /// ```
 pub fn calculate(input: &str) -> Result<i64, CalculateError> {
     let tokens = Result::map_err(tokenize(input), CalculateError::Lexer)?;

@@ -2,18 +2,43 @@
 
 use crate::token::Token;
 
+/// A binary arithmetic operator.
+///
+/// `BinaryOp` is what [`Expr::Binary`] holds in its `op` field. Unlike
+/// [`Token`](crate::Token), which also represents numbers and parentheses,
+/// a `BinaryOp` value can only ever be one of the four arithmetic operators —
+/// so an AST built with this type cannot contain an invalid operator.
+///
+/// # Examples
+///
+/// ```
+/// use arithlib::BinaryOp;
+///
+/// let op = BinaryOp::Add;
+/// assert_eq!(op, BinaryOp::Add);
+/// assert_ne!(op, BinaryOp::Mul);
+/// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BinaryOp {
+    /// Addition (`+`).
     Add,
+
+    /// Subtraction (`-`).
     Sub,
+
+    /// Multiplication (`*`).
     Mul,
+
+    /// Division (`/`).
+    ///
+    /// Integer division truncates toward zero, and division by zero is
+    /// reported as [`EvaluationError::DivisionByZero`](crate::EvaluationError::DivisionByZero)
+    /// rather than panicking.
     Div,
 }
-
 /// An expression consisting of two operands and a binary operator.
 ///
 /// The operands are evaluated according to the operator's semantics.
-#[allow(dead_code)]
 #[derive(Debug, Clone, Eq, PartialEq)]
 pub enum Expr {
     /// An integer literal.
