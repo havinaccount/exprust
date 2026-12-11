@@ -43,7 +43,7 @@ fn main() {
 
     match calculate(expression) {
         Ok(value) => println!("{expression} = {value}"),
-        Err(error) => eprintln!("Could not evaluate expression: {error:?}"),
+        Err(error) => eprintln!("Could not evaluate expression: {error}"),
     }
 }
 ```

@@ -29,7 +29,7 @@ fn main() {
 
     match result {
         Ok(value) => println!("Result: {value}"),
-        Err(error) => eprintln!("Calculation failed: {error:?}"),
+        Err(error) => eprintln!("Calculation failed: {error}"),
     }
 }
 ```
@@ -50,7 +50,7 @@ fn main() {
 
     match calculate(input) {
         Ok(value) => println!("{value}"),
-        Err(error) => eprintln!("Invalid expression: {error:?}"),
+        Err(error) => eprintln!("Invalid expression: {error}"),
     }
 }
 ```
