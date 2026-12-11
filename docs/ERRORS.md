@@ -25,7 +25,7 @@ use arithlib::calculate;
 fn main() {
     match calculate("10 / 0") {
         Ok(value) => println!("Result: {value}"),
-        Err(error) => eprintln!("Calculation failed: {error:?}"),
+        Err(error) => eprintln!("Calculation failed: {error}"),
     }
 }
 ```

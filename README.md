@@ -27,11 +27,10 @@ See [Syntax](docs/SYNTAX.md) for the supported grammar and [Errors](docs/ERRORS.
 
 ## Installation
 
-Add the repository as a Git dependency in your `Cargo.toml`:
+Add the repository as a dependency in your `Cargo.toml`:
 
-```toml
-[dependencies]
-arithlib = { git = "https://github.com/havinaccount/arithlib" }
+```bash
+cargo add arithlib
 ```
 
 ## Quick start
